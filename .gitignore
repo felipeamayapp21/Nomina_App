@@ -1,0 +1,25 @@
+# Local tooling and editor files
+.opencode/
+.superpowers/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.log
+
+# Environment and secrets
+.env
+
+# Local private data (defense in depth; nomina_app/.gitignore also excludes these)
+nomina_app/data/auth/
+nomina_app/data/config/
+nomina_app/data/employees/
+nomina_app/data/jornadas/
+nomina_app/data/propinas/
