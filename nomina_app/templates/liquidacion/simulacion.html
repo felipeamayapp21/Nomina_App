@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block page_title %}Simulación de Fecha de Retiro{% endblock %}
+{% block content %}
+<div class="compare-grid">
+  <div class="card">
+    <h3>Actual ({{ actual.fecha_retiro }})</h3>
+    <table class="table">
+      <tr><td>Total bruto</td><td class="mono">${{ "{:,.0f}".format(actual.total_bruto) }}</td></tr>
+      <tr><td>Total neto</td><td class="mono">${{ "{:,.0f}".format(actual.total_neto) }}</td></tr>
+      <tr><td>Cesantías</td><td class="mono">${{ "{:,.0f}".format(actual.cesantias) }}</td></tr>
+      <tr><td>Prima</td><td class="mono">${{ "{:,.0f}".format(actual.prima) }}</td></tr>
+      <tr><td>Vacaciones</td><td class="mono">${{ "{:,.0f}".format(actual.vacaciones) }}</td></tr>
+    </table>
+  </div>
+  <div class="card card-highlight">
+    <h3>Proyectado ({{ futuro.fecha_retiro }})</h3>
+    <table class="table">
+      <tr><td>Total bruto</td><td class="mono">${{ "{:,.0f}".format(futuro.total_bruto) }}</td></tr>
+      <tr><td>Total neto</td><td class="mono">${{ "{:,.0f}".format(futuro.total_neto) }}</td></tr>
+      <tr><td>Cesantías</td><td class="mono">${{ "{:,.0f}".format(futuro.cesantias) }}</td></tr>
+      <tr><td>Prima</td><td class="mono">${{ "{:,.0f}".format(futuro.prima) }}</td></tr>
+      <tr><td>Vacaciones</td><td class="mono">${{ "{:,.0f}".format(futuro.vacaciones) }}</td></tr>
+    </table>
+  </div>
+</div>
+
+{% set diff = futuro.total_neto - actual.total_neto %}
+<div class="card card-diferencia">
+  <h3>Diferencia</h3>
+  <p class="diff {{ 'diff-pos' if diff >= 0 else 'diff-neg' }}">
+    {% if diff >= 0 %}+{% endif %}${{ "{:,.0f}".format(diff) }}
+  </p>
+</div>
+
+<div class="actions">
+  <a href="/liquidacion" class="btn">Nueva simulación</a>
+</div>
+{% endblock %}

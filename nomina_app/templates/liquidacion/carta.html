@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block page_title %}Carta de Renuncia{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="carta-preview">
+    <pre>{{ carta }}</pre>
+  </div>
+</div>
+<div class="actions">
+  <button class="btn" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button>
+  <a href="/liquidacion" class="btn">Volver</a>
+</div>
+{% endblock %}

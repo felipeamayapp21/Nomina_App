@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block page_title %}Modo Equipo{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+{% block content %}
+<div class="section">
+  <div class="form-inline">
+    <input type="month" value="{{ now_ym }}" id="mes-input" onchange="cargarEquipo()">
+    <button class="btn" onclick="cargarEquipo()"><i class="bi bi-arrow-clockwise"></i> Actualizar</button>
+    <a href="#" class="btn" id="btn-csv" onclick="exportarCSV()"><i class="bi bi-filetype-csv"></i> Exportar CSV</a>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Equipo</h3>
+  <div class="table-responsive">
+    <table class="table" id="equipo-table">
+      <thead>
+        <tr>
+          <th>Empleado</th>
+          <th class="mono">Días</th>
+          <th class="mono">Horas</th>
+          <th class="mono">Extra</th>
+          <th class="mono">Dom</th>
+          <th class="mono">Fest</th>
+          <th class="mono">Bruto</th>
+          <th class="mono">Deducc</th>
+          <th class="mono">Neto</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="equipo-body">
+        <tr><td colspan="10" class="empty-state"><p>Selecciona un mes para ver datos</p></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="section" id="alertas-section" style="display:none;">
+  <h3>Alertas de domingos acumulados</h3>
+  <div id="alertas-container"></div>
+</div>
+
+<script>
+async function cargarEquipo() {
+  const mes = document.getElementById('mes-input').value;
+  const resp = await fetch(`/equipo/api/${mes}`);
+  const data = await resp.json();
+  renderEquipo(data, mes);
+}
+
+function renderEquipo(data, mes) {
+  const tbody = document.getElementById('equipo-body');
+  let html = '';
+  const alertas = [];
+
+  Object.keys(data).forEach(eid => {
+    const r = data[eid];
+    const dom = r.dias_dominicales || 0;
+    if (dom > 2) {
+      alertas.push({nombre: r.nombre || eid, dominicales: dom});
+    }
+    html += `<tr>
+      <td>${r.nombre || eid}</td>
+      <td class="mono">${r.dias_laborados}</td>
+      <td class="mono">${r.total_horas}</td>
+      <td class="mono ${r.horas_extra > 0 ? 'text-danger' : ''}">${r.horas_extra}</td>
+      <td class="mono ${dom > 2 ? 'text-danger' : ''}">${dom}</td>
+      <td class="mono">${r.dias_festivos || 0}</td>
+      <td class="mono">${'$' + (r.total_bruto || 0).toLocaleString('es-CO')}</td>
+      <td class="mono">-${'$' + (r.total_deducciones || 0).toLocaleString('es-CO')}</td>
+      <td class="mono" style="color: var(--success)">${'$' + (r.total_neto || 0).toLocaleString('es-CO')}</td>
+      <td>
+        <a href="/equipo/pdf/${eid}/${mes}" class="btn btn-sm" title="Descargar PDF"><i class="bi bi-filetype-pdf"></i></a>
+      </td>
+    </tr>`;
+  });
+
+  tbody.innerHTML = html || '<tr><td colspan="10" class="empty-state"><p>No hay datos para este mes</p></td></tr>';
+
+  const alertSection = document.getElementById('alertas-section');
+  const alertContainer = document.getElementById('alertas-container');
+  if (alertas.length > 0) {
+    alertSection.style.display = 'block';
+    let aHtml = '';
+    alertas.forEach(a => {
+      aHtml += `<div class="alert-card alert-warning">
+        <i class="bi bi-exclamation-triangle"></i>
+        <strong>${a.nombre}</strong> tiene ${a.dominicales} domingos trabajados.
+        Derecho a día compensatorio (Art. 172 CST).
+      </div>`;
+    });
+    alertContainer.innerHTML = aHtml;
+  } else {
+    alertSection.style.display = 'none';
+  }
+}
+
+function exportarCSV() {
+  const mes = document.getElementById('mes-input').value;
+  window.location.href = `/equipo/csv/${mes}`;
+}
+</script>
+{% endblock %}

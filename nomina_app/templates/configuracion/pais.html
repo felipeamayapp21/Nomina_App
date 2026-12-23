@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}Configurar País{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1><i class="bi bi-globe-americas"></i> Configurar País</h1>
+  <button class="btn btn-outline-accent" id="btn-editar" onclick="toggleEditar()">
+    <i class="bi bi-pencil"></i> <span id="btn-texto">Editar parámetros</span>
+  </button>
+</div>
+<div class="card">
+  <div class="card-body">
+    <p class="text-muted mb-4">
+      Selecciona el país de operación. Los parámetros laborales (divisor de horas,
+      recargos, festivos, deducciones) se cargan automáticamente.
+    </p>
+    <form method="POST" class="row g-3 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label">País actual</label>
+        <select name="pais" class="form-select">
+          {% for p in paises %}
+          <option value="{{ p.codigo }}" {% if p.codigo == pais_actual.get('codigo', 'CO') %}selected{% endif %}>
+            {{ p.nombre }} ({{ p.codigo }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-check-lg"></i> Aplicar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Parámetros de {{ pais_actual.get('nombre', 'Colombia') }}</h5>
+  </div>
+  <div class="card-body">
+    <form id="form-editar" method="POST" action="{{ url_for('config.pais_guardar') }}" style="display:none;">
+      <input type="hidden" name="codigo" value="{{ pais_actual.get('codigo', 'CO') }}">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label small">Nombre del país</label>
+          <input type="text" name="nombre" class="form-input" value="{{ pais_actual.get('nombre', '') }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">SMLMV / UMV</label>
+          <input type="number" name="smlmv" class="form-input" value="{{ pais_actual.get('smlmv', 1750905) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Auxilio de transporte</label>
+          <input type="number" name="auxilio_transporte" class="form-input" value="{{ pais_actual.get('auxilio_transporte', 249095) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Divisor horas (antes)</label>
+          <input type="number" name="divisor_horas_antes" class="form-input" value="{{ pais_actual.get('divisor_horas_antes', 220) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Divisor horas (desde)</label>
+          <input type="number" name="divisor_horas_desde" class="form-input" value="{{ pais_actual.get('divisor_horas_desde', 210) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Hora inicio nocturno</label>
+          <input type="number" name="hora_inicio_nocturno" class="form-input" value="{{ pais_actual.get('hora_inicio_nocturno', 19) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Recargo nocturno (decimal)</label>
+          <input type="number" step="0.01" name="recargo_nocturno" class="form-input" value="{{ pais_actual.get('recargo_nocturno', 0.35) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Recargo dominical transitorio (decimal)</label>
+          <input type="number" step="0.01" name="recargo_dominical_transitorio" class="form-input" value="{{ pais_actual.get('recargo_dominical_transitorio', 0.90) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Recargo dominical final (decimal)</label>
+          <input type="number" step="0.01" name="recargo_dominical_final" class="form-input" value="{{ pais_actual.get('recargo_dominical_final', 1.00) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Hora extra diurna (decimal)</label>
+          <input type="number" step="0.01" name="hora_extra_diurna" class="form-input" value="{{ pais_actual.get('hora_extra_diurna', 0.25) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Hora extra nocturna (decimal)</label>
+          <input type="number" step="0.01" name="hora_extra_nocturna" class="form-input" value="{{ pais_actual.get('hora_extra_nocturna', 0.75) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Deducción salud (decimal)</label>
+          <input type="number" step="0.01" name="deduccion_salud" class="form-input" value="{{ pais_actual.get('deduccion_salud', 0.04) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Deducción pensión (decimal)</label>
+          <input type="number" step="0.01" name="deduccion_pension" class="form-input" value="{{ pais_actual.get('deduccion_pension', 0.04) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Umbral horas extra/día</label>
+          <input type="number" name="umbral_horas_extra_dia" class="form-input" value="{{ pais_actual.get('umbral_horas_extra_dia', 8) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Día descanso default (0=Lun..6=Dom)</label>
+          <input type="number" name="dia_descanso_default" class="form-input" value="{{ pais_actual.get('dia_descanso_default', 6) }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small">Ley laboral</label>
+          <input type="text" name="ley_laboral" class="form-input" value="{{ pais_actual.get('ley_laboral', '') }}">
+        </div>
+      </div>
+      <div class="form-actions mt-3">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Guardar</button>
+        <button type="button" class="btn btn-secondary" onclick="toggleEditar()">Cancelar</button>
+      </div>
+    </form>
+
+    <div id="vista-lectura">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="param-card">
+            <div class="text-muted small">Moneda</div>
+            <div class="fw-bold">{{ pais_actual.get('moneda', 'COP') }} ({{ pais_actual.get('simbolo', '$') }})</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="param-card">
+            <div class="text-muted small">SMLMV / UMV</div>
+            <div class="fw-bold font-monospace">{{ pais_actual.get('simbolo', '$') }}{{ "{:,.0f}".format(pais_actual.get('smlmv', 0)) }}</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="param-card">
+            <div class="text-muted small">Divisor de horas</div>
+            <div class="fw-bold">{{ pais_actual.get('divisor_horas_antes', 220) }} → {{ pais_actual.get('divisor_horas_desde', 210) }}</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="param-card">
+            <div class="text-muted small">Hora inicio nocturno</div>
+            <div class="fw-bold">{{ pais_actual.get('hora_inicio_nocturno', 19) }}:00</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="param-card">
+            <div class="text-muted small">Recargo nocturno</div>
+            <div class="fw-bold">{{ (pais_actual.get('recargo_nocturno', 0.35) * 100)|int }}%</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="param-card">
+            <div class="text-muted small">Recargo dominical</div>
+            <div class="fw-bold">{{ (pais_actual.get('recargo_dominical_transitorio', 0.90) * 100)|int }}%</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="param-card">
+            <div class="text-muted small">Hora extra diurna</div>
+            <div class="fw-bold">{{ (pais_actual.get('hora_extra_diurna', 0.25) * 100)|int }}%</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="param-card">
+            <div class="text-muted small">Hora extra nocturna</div>
+            <div class="fw-bold">{{ (pais_actual.get('hora_extra_nocturna', 0.75) * 100)|int }}%</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="param-card">
+            <div class="text-muted small">Deducción salud</div>
+            <div class="fw-bold">{{ (pais_actual.get('deduccion_salud', 0.04) * 100)|int }}%</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="param-card">
+            <div class="text-muted small">Deducción pensión</div>
+            <div class="fw-bold">{{ (pais_actual.get('deduccion_pension', 0.04) * 100)|int }}%</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="param-card">
+            <div class="text-muted small">Auxilio transporte</div>
+            <div class="fw-bold font-monospace">{{ pais_actual.get('simbolo', '$') }}{{ "{:,.0f}".format(pais_actual.get('auxilio_transporte', 0)) }}</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="param-card">
+            <div class="text-muted small">Ley laboral</div>
+            <div class="fw-bold small">{{ pais_actual.get('ley_laboral', 'N/D') }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function toggleEditar() {
+  var form = document.getElementById('form-editar');
+  var vista = document.getElementById('vista-lectura');
+  var btn = document.getElementById('btn-editar');
+  var txt = document.getElementById('btn-texto');
+  if (form.style.display === 'none') {
+    form.style.display = 'block';
+    vista.style.display = 'none';
+    txt.textContent = 'Cancelar';
+  } else {
+    form.style.display = 'none';
+    vista.style.display = 'block';
+    txt.textContent = 'Editar parámetros';
+  }
+}
+</script>
+{% endblock %}

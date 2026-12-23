@@ -1,0 +1,102 @@
+[
+  {
+    "slug": "solicitud-certificado-laboral",
+    "nombre": "Solicitud de Certificado Laboral",
+    "descripcion": "Carta para solicitar a tu empleador el certificado laboral.",
+    "campos": [
+      {"nombre": "nombre_completo", "label": "Nombre completo", "tipo": "text", "requerido": true},
+      {"nombre": "cedula", "label": "Cedula de ciudadania", "tipo": "text", "requerido": true},
+      {"nombre": "cargo", "label": "Cargo que desempena", "tipo": "text", "requerido": true},
+      {"nombre": "fecha", "label": "Fecha de solicitud", "tipo": "date", "requerido": true},
+      {"nombre": "empresa", "label": "Nombre de la empresa", "tipo": "text", "requerido": true}
+    ],
+    "cuerpo": "Ciudad, {fecha}\n\nSenores\n{empresa}\nCiudad\n\nRef: Solicitud de certificado laboral\n\nCordial saludo.\n\nYo, {nombre_completo}, identificado(a) con C.C. {cedula}, en mi calidad de {cargo} de la empresa {empresa}, solicito respetuosamente se me expida certificado laboral donde consten los datos de mi vinculacion, tiempo de servicio, cargo desempenado y salario devengado.\n\nAtentamente,\n\n\n____________________________\n{nombre_completo}\nC.C. {cedula}"
+  },
+  {
+    "slug": "solicitud-paz-y-salvo",
+    "nombre": "Solicitud de Paz y Salvo",
+    "descripcion": "Carta para solicitar el paz y salvo laboral al finalizar tu contrato.",
+    "campos": [
+      {"nombre": "nombre_completo", "label": "Nombre completo", "tipo": "text", "requerido": true},
+      {"nombre": "cedula", "label": "Cedula de ciudadania", "tipo": "text", "requerido": true},
+      {"nombre": "cargo", "label": "Ultimo cargo desempenado", "tipo": "text", "requerido": true},
+      {"nombre": "fecha_ingreso", "label": "Fecha de ingreso", "tipo": "date", "requerido": true},
+      {"nombre": "fecha_retiro", "label": "Fecha de retiro", "tipo": "date", "requerido": true},
+      {"nombre": "empresa", "label": "Nombre de la empresa", "tipo": "text", "requerido": true},
+      {"nombre": "fecha", "label": "Fecha de la solicitud", "tipo": "date", "requerido": true}
+    ],
+    "cuerpo": "Ciudad, {fecha}\n\nSenores\n{empresa}\nCiudad\n\nRef: Solicitud de paz y salvo laboral\n\nCordial saludo.\n\nYo, {nombre_completo}, identificado(a) con C.C. {cedula}, quien me desempeno como {cargo} en esta empresa desde el {fecha_ingreso}, me permito solicitar respetuosamente se me expida paz y salvo laboral, dado que mi fecha de retiro sera el {fecha_retiro}.\n\nAgradezco su gestion oportuna.\n\nAtentamente,\n\n\n____________________________\n{nombre_completo}\nC.C. {cedula}"
+  },
+  {
+    "slug": "derecho-de-peticion-nomina",
+    "nombre": "Derecho de Peticion por Nomina No Pagada",
+    "descripcion": "Derecho de peticion formal para reclamar el pago de tu nomina.",
+    "campos": [
+      {"nombre": "nombre_completo", "label": "Nombre completo", "tipo": "text", "requerido": true},
+      {"nombre": "cedula", "label": "Cedula de ciudadania", "tipo": "text", "requerido": true},
+      {"nombre": "empresa", "label": "Nombre de la empresa", "tipo": "text", "requerido": true},
+      {"nombre": "direccion_empresa", "label": "Direccion de la empresa", "tipo": "text", "requerido": true},
+      {"nombre": "periodos_pendientes", "label": "Periodos sin pagar (ej: junio 2026)", "tipo": "text", "requerido": true},
+      {"nombre": "fecha", "label": "Fecha de la solicitud", "tipo": "date", "requerido": true}
+    ],
+    "cuerpo": "Ciudad, {fecha}\n\nSenores\n{empresa}\n{direccion_empresa}\n\nRef: Derecho de petición — Pago de nomina pendiente\n\nCordial saludo.\n\nYo, {nombre_completo}, identificado(a) con C.C. {cedula}, empleado(a) de esta empresa, ejerzo mi derecho de petición conforme al Art. 23 de la Constitucion Politica y la Ley 1755 de 2015, para solicitar respetuosamente:\n\nPRIMERO: Que se realice el pago inmediato de la nomina correspondiente a los periodos: {periodos_pendientes}.\n\nSEGUNDO: Que se presente el comprobante de pago (desprendible de nomina) con el desglose correspondiente.\n\nSolicito una respuesta de fondo dentro de los 15 dias habiles siguientes a la recepcion de esta peticion, conforme al Art. 14 de la Ley 1755 de 2015.\n\nSin otro particular, quedo atento.\n\nAtentamente,\n\n\n____________________________\n{nombre_completo}\nC.C. {cedula}"
+  },
+  {
+    "slug": "carta-de-renuncia",
+    "nombre": "Carta de Renuncia Voluntaria",
+    "descripcion": "Carta formal para presentar tu renuncia voluntaria al cargo.",
+    "campos": [
+      {"nombre": "nombre_completo", "label": "Nombre completo", "tipo": "text", "requerido": true},
+      {"nombre": "cedula", "label": "Cedula de ciudadania", "tipo": "text", "requerido": true},
+      {"nombre": "cargo", "label": "Cargo que desempena", "tipo": "text", "requerido": true},
+      {"nombre": "fecha_ingreso", "label": "Fecha de ingreso", "tipo": "date", "requerido": true},
+      {"nombre": "fecha_retiro", "label": "Fecha efectiva de retiro", "tipo": "date", "requerido": true},
+      {"nombre": "empresa", "label": "Nombre de la empresa", "tipo": "text", "requerido": true},
+      {"nombre": "ciudad", "label": "Ciudad", "tipo": "text", "requerido": true},
+      {"nombre": "fecha", "label": "Fecha de la carta", "tipo": "date", "requerido": true}
+    ],
+    "cuerpo": "{ciudad}, {fecha}\n\nSenores\n{empresa}\nCiudad\n\nRef: Renuncia voluntaria al cargo de {cargo}\n\nCordial saludo.\n\nPor medio de la presente, yo, {nombre_completo}, identificado(a) con cedula de ciudadania {cedula}, de manera voluntaria y libre presento renuncia formal al cargo de {cargo} que vengo desempenando en {empresa} desde el {fecha_ingreso}, a partir del dia {fecha_retiro}, de conformidad con lo establecido en el articulo 47 del Codigo Sustantivo del Trabajo.\n\nAgradezco la oportunidad laboral brindada durante este tiempo y solicito respetuosamente se realice la liquidacion de mis prestaciones sociales conforme a la ley, asi como la expedicion de la carta de recomendacion laboral.\n\nQuedo atento(a) a las instrucciones para la entrega del cargo, dotacion y demas elementos a mi cargo.\n\nAtentamente,\n\n\n____________________________\n{nombre_completo}\nC.C. {cedula}"
+  },
+  {
+    "slug": "solicitud-comprobantes-seguridad-social",
+    "nombre": "Solicitud de Comprobantes de Seguridad Social",
+    "descripcion": "Carta para solicitar las pruebas de pago de tu salud, pension y ARL.",
+    "campos": [
+      {"nombre": "nombre_completo", "label": "Nombre completo", "tipo": "text", "requerido": true},
+      {"nombre": "cedula", "label": "Cedula de ciudadania", "tipo": "text", "requerido": true},
+      {"nombre": "empresa", "label": "Nombre de la empresa", "tipo": "text", "requerido": true},
+      {"nombre": "periodos", "label": "Periodos solicitados (ej: enero-junio 2026)", "tipo": "text", "requerido": true},
+      {"nombre": "fecha", "label": "Fecha de la solicitud", "tipo": "date", "requerido": true}
+    ],
+    "cuerpo": "Ciudad, {fecha}\n\nSenores\n{empresa}\nCiudad\n\nRef: Solicitud de comprobantes de pago de seguridad social\n\nCordial saludo.\n\nYo, {nombre_completo}, identificado(a) con C.C. {cedula}, empleado(a) de esta empresa, me permito solicitar respetuosamente la entrega de las copias de los comprobantes de pago de seguridad social (salud, pension y ARL) correspondientes a los periodos: {periodos}.\n\nDerecho de peticion conforme al Art. 23 de la Constitucion Politica y la Ley 1755 de 2015. Solicito respuesta dentro de los 15 dias habiles siguientes.\n\nAtentamente,\n\n\n____________________________\n{nombre_completo}\nC.C. {cedula}"
+  },
+  {
+    "slug": "denuncia-no-consignacion-cesantias",
+    "nombre": "Denuncia por No Consignacion de Cesantias",
+    "descripcion": "Derecho de peticion para denunciar que tu empleador no consigno tus cesantias.",
+    "campos": [
+      {"nombre": "nombre_completo", "label": "Nombre completo", "tipo": "text", "requerido": true},
+      {"nombre": "cedula", "label": "Cedula de ciudadania", "tipo": "text", "requerido": true},
+      {"nombre": "empresa", "label": "Nombre de la empresa", "tipo": "text", "requerido": true},
+      {"nombre": "fondo_cesantias", "label": "Fondo de cesantias elegido", "tipo": "text", "requerido": true},
+      {"nombre": "periodos", "label": "Periodos no consignados", "tipo": "text", "requerido": true},
+      {"nombre": "fecha", "label": "Fecha de la solicitud", "tipo": "date", "requerido": true}
+    ],
+    "cuerpo": "Ciudad, {fecha}\n\nSenores\n{empresa}\nCiudad\n\nRef: Denuncia por no consignacion de cesantias\n\nCordial saludo.\n\nYo, {nombre_completo}, identificado(a) con C.C. {cedula}, empleado(a) de esta empresa, me dirijo a ustedes para denunciar que la empresa no ha consignado mis cesantias en el fondo {fondo_cesantias} correspondientes a los periodos: {periodos}.\n\nConforme al Art. 99 de la Ley 50 de 1990, el empleador esta obligado a consignar las cesantias a mas tardar el 14 de febrero del ano siguiente. El incumplimiento genera intereses a favor del trabajador.\n\nSolicito se realice la consignacion inmediata y se presente el comprobante respectivo. De lo contrario, me reservo el derecho de acudir al Ministerio del Trabajo y a la UGPP.\n\nAtentamente,\n\n\n____________________________\n{nombre_completo}\nC.C. {cedula}"
+  },
+  {
+    "slug": "solicitud-liquidacion",
+    "nombre": "Solicitud de Liquidacion de Prestaciones",
+    "descripcion": "Carta para solicitar la liquidacion de prestaciones al terminar el contrato.",
+    "campos": [
+      {"nombre": "nombre_completo", "label": "Nombre completo", "tipo": "text", "requerido": true},
+      {"nombre": "cedula", "label": "Cedula de ciudadania", "tipo": "text", "requerido": true},
+      {"nombre": "cargo", "label": "Ultimo cargo desempenado", "tipo": "text", "requerido": true},
+      {"nombre": "fecha_ingreso", "label": "Fecha de ingreso", "tipo": "date", "requerido": true},
+      {"nombre": "fecha_retiro", "label": "Fecha de retiro", "tipo": "date", "requerido": true},
+      {"nombre": "empresa", "label": "Nombre de la empresa", "tipo": "text", "requerido": true},
+      {"nombre": "fecha", "label": "Fecha de la solicitud", "tipo": "date", "requerido": true}
+    ],
+    "cuerpo": "Ciudad, {fecha}\n\nSenores\n{empresa}\nCiudad\n\nRef: Solicitud de liquidacion de prestaciones sociales\n\nCordial saludo.\n\nYo, {nombre_completo}, identificado(a) con C.C. {cedula}, quien me desempeno como {cargo} desde el {fecha_ingreso}, con fecha de retiro prevista para el {fecha_retiro}, solicito respetuosamente se realice la liquidacion completa de mis prestaciones sociales, incluyendo:\n\n1. Salario pendiente hasta la fecha de retiro.\n2. Cesantias e intereses.\n3. Prima de servicios proporcional.\n4. Vacaciones pendientes y proporcionales.\n5. Indemnizacion, si aplica.\n\nConforme al Art. 65 del CST, esta liquidacion debe pagarse a mas tardar 15 dias habiles despues de la terminacion del contrato.\n\nAtentamente,\n\n\n____________________________\n{nombre_completo}\nC.C. {cedula}"
+  }
+]

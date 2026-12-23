@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block page_title %}Tracker de Propinas{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+{% block content %}
+<div class="section">
+  <div class="form-inline">
+    <select id="emp-select" onchange="cargarPropinas()">
+      <option value="">Seleccionar empleado...</option>
+      {% for id, nombre in empleados.items() %}
+      <option value="{{ id }}" {{ 'selected' if employee_id==id else '' }}>{{ nombre }}</option>
+      {% endfor %}
+    </select>
+    <input type="month" value="{{ mes }}" id="mes-input" onchange="cargarPropinas()">
+  </div>
+</div>
+
+<div class="kpi-grid" id="kpi-container">
+  <div class="kpi-card kpi-highlight"><span class="kpi-label">Total propinas</span><span class="kpi-value mono" id="kpi-total">$0</span></div>
+  <div class="kpi-card"><span class="kpi-label">Promedio por día</span><span class="kpi-value mono" id="kpi-promedio">$0</span></div>
+  <div class="kpi-card"><span class="kpi-label">Día con mayor propina</span><span class="kpi-value mono" id="kpi-max">—</span></div>
+  <div class="kpi-card"><span class="kpi-label">Días con propinas</span><span class="kpi-value" id="kpi-dias">0</span></div>
+</div>
+
+<div class="section">
+  <h3>Registrar propina</h3>
+  <form method="POST" action="/propinas/guardar/<%= employee_id %>/{{ mes }}" class="form">
+    <div class="form-grid">
+      <div class="field">
+        <label>Fecha</label>
+        <input type="date" name="fecha" required>
+      </div>
+      <div class="field">
+        <label>Monto (COP)</label>
+        <input type="number" name="monto" min="0" required class="mono" placeholder="0">
+      </div>
+      <div class="field">
+        <label>Nota (opcional)</label>
+        <input type="text" name="nota" placeholder="ej: mesa corporativa">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-plus"></i> Registrar</button>
+    </div>
+  </form>
+</div>
+
+<div class="section">
+  <h3>Detalle del mes</h3>
+  <div id="propinas-table-container"></div>
+</div>
+
+<div class="legal-note">
+  <i class="bi bi-info-circle"></i>
+  Las propinas son ingresos tuyos. El empleador no puede apropiárselas (Art. 131 CST).
+  No hacen base para seguridad social.
+</div>
+
+<script>
+async function cargarPropinas() {
+  const empId = document.getElementById('emp-select').value;
+  if (!empId) return;
+  const mes = document.getElementById('mes-input').value;
+  const resp = await fetch(`/propinas/api/${empId}/${mes}`);
+  const data = await resp.json();
+  renderPropinas(data);
+}
+
+function renderPropinas(data) {
+  const fechas = Object.keys(data).sort();
+  let total = 0;
+  let maxMonto = 0;
+  let maxFecha = '';
+
+  fechas.forEach(f => {
+    total += data[f].monto;
+    if (data[f].monto > maxMonto) { maxMonto = data[f].monto; maxFecha = f; }
+  });
+
+  document.getElementById('kpi-total').textContent = '$' + total.toLocaleString('es-CO');
+  document.getElementById('kpi-promedio').textContent = fechas.length ? '$' + Math.round(total / fechas.length).toLocaleString('es-CO') : '$0';
+  document.getElementById('kpi-max').textContent = maxFecha || '—';
+  document.getElementById('kpi-dias').textContent = fechas.length;
+
+  let html = '<table class="table"><thead><tr><th>Fecha</th><th>Monto</th><th>Nota</th><th></th></tr></thead><tbody>';
+  fechas.forEach(f => {
+    const d = data[f];
+    html += `<tr>
+      <td>${f}</td>
+      <td class="mono">$${d.monto.toLocaleString('es-CO')}</td>
+      <td>${d.nota || '—'}</td>
+      <td><form method="POST" action="/propinas/eliminar/${document.getElementById('emp-select').value}/${document.getElementById('mes-input').value}/${f}" style="display:inline">
+        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Eliminar esta propina?')"><i class="bi bi-trash"></i></button>
+      </form></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('propinas-table-container').innerHTML = html;
+}
+</script>
+{% endblock %}

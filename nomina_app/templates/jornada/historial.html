@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block page_title %}Historial de Jornadas{% endblock %}
+{% block content %}
+<form method="GET" class="form-inline">
+  <select name="employee_id" onchange="this.form.submit()">
+    <option value="">Todos los empleados...</option>
+    {% for id, nombre in empleados.items() %}
+    <option value="{{ id }}" {{ 'selected' if employee_id==id else '' }}>{{ nombre }}</option>
+    {% endfor %}
+  </select>
+  <input type="month" name="mes" value="{{ mes }}" onchange="this.form.submit()">
+  {% if employee_id %}
+  <a class="btn btn-primary" href="/dashboard/?employee_id={{ employee_id }}&mes={{ mes }}">
+    <i class="bi bi-graph-up"></i> Ver resumen mensual
+  </a>
+  {% endif %}
+</form>
+
+{% if jornadas %}
+<div class="table-wrapper">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Bloques</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for fecha, j in jornadas.items()|sort(reverse=true) %}
+      <tr>
+        <td>{{ fecha }}</td>
+        <td>
+          {% for b in j.bloques %}
+          <span class="badge">{{ b.inicio }} - {{ b.fin }}</span>
+          {% endfor %}
+        </td>
+        <td class="actions">
+          <a href="/jornada/editar/{{ fecha }}?employee_id={{ employee_id }}" class="btn btn-sm">
+            <i class="bi bi-pencil"></i>
+          </a>
+          <form method="POST" action="/jornada/eliminar/{{ fecha }}" style="display:inline">
+            <input type="hidden" name="employee_id" value="{{ employee_id }}">
+            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar esta jornada?')">
+              <i class="bi bi-trash"></i>
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="bi bi-clock-history"></i>
+  <p>No hay jornadas registradas para este período</p>
+  <a href="/jornada/nueva" class="btn">Registrar jornada</a>
+</div>
+{% endif %}
+{% endblock %}

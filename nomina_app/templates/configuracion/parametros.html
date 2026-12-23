@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block page_title %}Parámetros Legales{% endblock %}
+{% block content %}
+<form method="POST" class="form">
+  <div class="form-grid">
+    <div class="field">
+      <label>SMLMV</label>
+      <input type="number" name="smlmv" value="{{ params.get('smlmv', 1750905) }}" required>
+    </div>
+    <div class="field">
+      <label>Auxilio de transporte</label>
+      <input type="number" name="auxilio_transporte" value="{{ params.get('auxilio_transporte', 249095) }}" required>
+    </div>
+    <div class="field">
+      <label>Divisor horas (antes de la transición)</label>
+      <input type="number" name="divisor_horas_antes_julio" value="{{ params.get('divisor_horas_antes_julio', 220) }}" required>
+    </div>
+    <div class="field">
+      <label>Divisor horas (desde la transición)</label>
+      <input type="number" name="divisor_horas_desde_julio" value="{{ params.get('divisor_horas_desde_julio', 210) }}" required>
+    </div>
+    <div class="field">
+      <label>Fecha cambio jornada</label>
+      <input type="date" name="fecha_cambio_jornada" value="{{ params.get('fecha_cambio_jornada', '2026-07-15') }}" required>
+    </div>
+    <div class="field">
+      <label>Inicio nocturno (hora)</label>
+      <input type="number" name="hora_inicio_nocturno" value="{{ params.get('hora_inicio_nocturno', 19) }}" required>
+    </div>
+    <div class="field">
+      <label>Recargo nocturno (%)</label>
+      <input type="number" step="0.01" name="recargo_nocturno" value="{{ params.get('recargo_nocturno', 0.35) }}" required>
+    </div>
+    <div class="field">
+      <label>Recargo dominical/festivo (%)</label>
+      <input type="number" step="0.01" name="recargo_dominical" value="{{ params.get('recargo_dominical', 0.90) }}" required>
+    </div>
+    <div class="field">
+      <label>Hora extra diurna (%)</label>
+      <input type="number" step="0.01" name="hora_extra_diurna" value="{{ params.get('hora_extra_diurna', 0.25) }}" required>
+    </div>
+    <div class="field">
+      <label>Hora extra nocturna (%)</label>
+      <input type="number" step="0.01" name="hora_extra_nocturna" value="{{ params.get('hora_extra_nocturna', 0.75) }}" required>
+    </div>
+    <div class="field">
+      <label>Umbral horas extra/día</label>
+      <input type="number" name="umbral_horas_extra_dia" value="{{ params.get('umbral_horas_extra_dia', 8) }}" required>
+    </div>
+    <div class="field">
+      <label>Deducción salud (%)</label>
+      <input type="number" step="0.01" name="deduccion_salud" value="{{ params.get('deduccion_salud', 0.04) }}" required>
+    </div>
+    <div class="field">
+      <label>Deducción pensión (%)</label>
+      <input type="number" step="0.01" name="deduccion_pension" value="{{ params.get('deduccion_pension', 0.04) }}" required>
+    </div>
+  </div>
+  </div>
+
+  <hr class="section-divider">
+  <h3 id="smtp">Configuración SMTP (correo)</h3>
+  <p class="text-muted small mb-3">
+    Para enviar PDFs por correo, configura tus credenciales SMTP.
+    Si usas Gmail, necesitas una
+    <a href="https://myaccount.google.com/apppasswords" target="_blank">
+      Contraseña de aplicación
+    </a>
+    (no tu contraseña normal).
+  </p>
+  <div class="form-grid">
+    <div class="field">
+      <label>Servidor SMTP</label>
+      <input type="text" name="smtp_host" value="{{ params.get('smtp_host', '') }}" placeholder="smtp.gmail.com">
+    </div>
+    <div class="field">
+      <label>Puerto SMTP</label>
+      <input type="number" name="smtp_port" value="{{ params.get('smtp_port', 587) }}">
+    </div>
+    <div class="field">
+      <label>Usuario</label>
+      <input type="text" name="smtp_user" value="{{ params.get('smtp_user', '') }}">
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <div class="input-icon-wrap">
+        <input type="password" name="smtp_password" id="smtp-pass" value="" placeholder="(dejar vacío para mantener actual)" autocomplete="off">
+        <button type="button" class="btn-icon" onclick="toggleSMTPPass()" tabindex="-1" title="Mostrar/ocultar">
+          <i class="bi bi-eye" id="ico-smtp"></i>
+        </button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Correo remitente</label>
+      <input type="email" name="smtp_from" value="{{ params.get('smtp_from', '') }}" placeholder="nomina@empresa.com">
+    </div>
+  </div>
+
+  <div class="form-actions" style="justify-content: space-between;">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Guardar</button>
+    <button type="button" class="btn btn-outline-accent" onclick="probarCorreo()">
+      Enviar correo de prueba
+    </button>
+  </div>
+</form>
+{% endblock %}
+{% block extra_js %}
+<script>
+function toggleSMTPPass() {
+  var input = document.getElementById('smtp-pass');
+  var icon = document.getElementById('ico-smtp');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.className = 'bi bi-eye-slash';
+  } else {
+    input.type = 'password';
+    icon.className = 'bi bi-eye';
+  }
+}
+function probarCorreo() {
+  var btn = event.target;
+  btn.disabled = true;
+  btn.innerHTML = 'Enviando...';
+  fetch('/config/probar-correo', { method: 'POST' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      alert(d.ok ? 'Correo de prueba enviado' : 'Error: ' + d.error);
+    })
+    .catch(function () { alert('Error de conexion'); })
+    .finally(function () {
+      btn.disabled = false;
+      btn.innerHTML = 'Enviar correo de prueba';
+    });
+}
+</script>
+{% endblock %}

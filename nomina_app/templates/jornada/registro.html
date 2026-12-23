@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block page_title %}{{ "Editar Jornada" if editando else "Registrar Jornada" }}{% endblock %}
+{% block content %}
+<form method="POST" action="{{ url_for('jornada.guardar') }}" class="form">
+  <div class="form-grid">
+    <div class="field">
+      <label>Empleado</label>
+      <select name="employee_id" required>
+        <option value="">Seleccionar...</option>
+        {% for id, nombre in empleados.items() %}
+        <option value="{{ id }}" {{ 'selected' if employee_id==id else '' }}>{{ nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Fecha</label>
+      <input type="date" name="fecha" value="{{ fecha or '' }}" required>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Bloques de trabajo</label>
+    <div id="bloques-container">
+      <div class="bloque-row">
+        <input type="time" name="inicio[]" required>
+        <input type="time" name="fin[]" required>
+        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+    </div>
+    <button type="button" class="btn btn-sm" onclick="addBloque()">
+      <i class="bi bi-plus"></i> Agregar bloque
+    </button>
+  </div>
+
+  <div class="field">
+    <label>Observaciones</label>
+    <textarea name="observaciones" rows="2">{{ jornada.get('observaciones', '') if editando else '' }}</textarea>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-check2"></i> {{ "Actualizar" if editando else "Guardar" }}
+    </button>
+    <a href="/jornada/historial" class="btn">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

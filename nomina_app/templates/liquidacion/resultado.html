@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block page_title %}Resultado de Liquidación{% endblock %}
+{% block content %}
+<div class="result-grid">
+  <div class="card">
+    <h3>Resumen</h3>
+    <table class="table">
+      <tr><td>Fecha de ingreso</td><td class="mono">{{ fecha_ingreso }}</td></tr>
+      <tr><td>Fecha de retiro</td><td class="mono">{{ fecha_retiro }}</td></tr>
+      <tr><td>Días totales</td><td class="mono">{{ dias_totales }}</td></tr>
+      <tr><td>Salario base</td><td class="mono">${{ "{:,.0f}".format(salario_base) }}</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Conceptos</h3>
+    <table class="table">
+      <tr><td>Salario pendiente</td><td class="mono">${{ "{:,.0f}".format(salario_pendiente) }}</td></tr>
+      <tr><td>Prima de servicios</td><td class="mono">${{ "{:,.0f}".format(prima) }}</td></tr>
+      <tr><td>Cesantías</td><td class="mono">${{ "{:,.0f}".format(cesantias) }}</td></tr>
+      <tr><td>Intereses a las cesantías</td><td class="mono">${{ "{:,.0f}".format(intereses_cesantias) }}</td></tr>
+      <tr><td>Vacaciones</td><td class="mono">${{ "{:,.0f}".format(vacaciones) }}</td></tr>
+      {% if indemnizacion > 0 %}
+      <tr><td>Indemnización</td><td class="mono">${{ "{:,.0f}".format(indemnizacion) }}</td></tr>
+      {% endif %}
+    </table>
+  </div>
+
+  <div class="card card-total">
+    <h3>Totales</h3>
+    <table class="table">
+      <tr><td><strong>Total bruto</strong></td><td class="mono"><strong>${{ "{:,.0f}".format(total_bruto) }}</strong></td></tr>
+      <tr><td>Deducciones</td><td class="mono">${{ "{:,.0f}".format(deducciones) }}</td></tr>
+      <tr class="total-row"><td><strong>Total neto a pagar</strong></td><td class="mono"><strong>${{ "{:,.0f}".format(total_neto) }}</strong></td></tr>
+    </table>
+    <p class="text-muted">Fecha límite de pago: <strong>{{ fecha_limite_pago }}</strong></p>
+  </div>
+</div>
+
+<div class="actions">
+  <form method="POST" action="/liquidacion/pdf" style="display:inline">
+    {% for key in ['salario_base','fecha_ingreso','fecha_retiro','tipo_retiro','nombre','cargo'] %}
+    <input type="hidden" name="{{ key }}" value="{{ datos.get(key, '') }}">
+    {% endfor %}
+    <button type="submit" class="btn"><i class="bi bi-filetype-pdf"></i> Descargar PDF</button>
+  </form>
+  <form method="POST" action="/liquidacion/carta" style="display:inline">
+    {% for key, val in datos.items() %}
+    <input type="hidden" name="{{ key }}" value="{{ val }}">
+    {% endfor %}
+    <button type="submit" class="btn"><i class="bi bi-envelope"></i> Ver carta de renuncia</button>
+  </form>
+</div>
+{% endblock %}

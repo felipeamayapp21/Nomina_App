@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NóminaApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <i class="bi bi-calculator"></i>
+      <span>NominaApp</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/" class="nav-item"><i class="bi bi-house"></i><span>Inicio</span></a>
+      <a href="/jornada/nueva" class="nav-item"><i class="bi bi-plus-circle"></i><span>Registrar Jornada</span></a>
+      <a href="/jornada/historial" class="nav-item"><i class="bi bi-clock-history"></i><span>Historial</span></a>
+      <a href="/dashboard" class="nav-item"><i class="bi bi-bar-chart"></i><span>Dashboard</span></a>
+      <a href="/dashboard/comparar/" class="nav-item"><i class="bi bi-arrow-left-right"></i><span>Comparador</span></a>
+      {% if current_user.is_authenticated and current_user.is_empresario %}
+      <a href="/equipo/" class="nav-item"><i class="bi bi-people"></i><span>Modo Equipo</span></a>
+      {% endif %}
+      <a href="/propinas/" class="nav-item"><i class="bi bi-cash-stack"></i><span>Propinas</span></a>
+      <a href="/liquidacion" class="nav-item"><i class="bi bi-file-earmark-text"></i><span>Liquidacion</span></a>
+      <a href="/documentos/" class="nav-item"><i class="bi bi-book"></i><span>Documentos</span></a>
+      <div class="nav-section">Configuracion</div>
+      {% if current_user.is_authenticated and current_user.is_admin %}
+      <a href="/config/parametros" class="nav-item"><i class="bi bi-gear"></i><span>Parametros</span></a>
+      <a href="/config/pais" class="nav-item"><i class="bi bi-globe-americas"></i><span>Pais</span></a>
+      <a href="/config/parametros#smtp" class="nav-item"><i class="bi bi-envelope"></i><span>Correo SMTP</span></a>
+      {% endif %}
+      {% if current_user.is_authenticated and current_user.is_empresario %}
+      <a href="/config/empleados" class="nav-item"><i class="bi bi-people"></i><span>Empleados</span></a>
+      {% endif %}
+      <a href="/whatsapp/" class="nav-item"><i class="bi bi-whatsapp"></i><span>WhatsApp Turnos</span></a>
+    </nav>
+    {% if current_user.is_authenticated %}
+    <div class="sidebar-user">
+      <div class="sidebar-user-info">
+        <i class="bi bi-person-circle"></i>
+        <span>{{ current_user.nombre }}</span>
+        <span class="badge badge-role">{{ current_user.rol }}</span>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" class="nav-item sidebar-logout">
+        <i class="bi bi-box-arrow-left"></i><span>Cerrar sesion</span>
+      </a>
+    </div>
+    {% endif %}
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <h1 class="page-title">{% block page_title %}NóminaApp{% endblock %}</h1>
+      <div class="topbar-right">
+        {% block topbar_extra %}{% endblock %}
+      </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="toast toast-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='js/jornada.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/liquidacion.js') }}"></script>
+  <script>
+    const CSRF_TOKEN = "{{ csrf_token() }}";
+    document.addEventListener('submit', function (e) {
+      const f = e.target;
+      if (!f.querySelector('input[name="csrf_token"]')) {
+        const inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = 'csrf_token';
+        inp.value = CSRF_TOKEN;
+        f.appendChild(inp);
+      }
+    }, true);
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

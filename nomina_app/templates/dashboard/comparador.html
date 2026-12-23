@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block page_title %}Comparador de Pago{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+{% endblock %}
+{% block content %}
+<div class="compare-header">
+  <h2>Comparador de Pago — {{ meses_nombre.get(mes.split('-')[1]|int, mes) }} {{ mes.split('-')[0] }}</h2>
+  <p class="text-muted">Compara lo que la app calculó por quincena vs lo que te pagaron realmente.</p>
+</div>
+
+<form method="POST" class="compare-form-q">
+<div class="compare-grid">
+  <div class="compare-card calculate">
+    <div class="compare-label">Q1 (1–15 {{ meses_nombre.get(mes.split('-')[1]|int, '')[:3] }})</div>
+    <div class="compare-value mono">${{ "{:,.0f}".format(q1.total_neto) }}</div>
+    <div class="text-muted small">Neto calculado · {{ q1.dias_laborados }} días · {{ q1.total_horas }}h</div>
+    <div class="compare-input">
+      <label class="small text-muted">Pagado:</label>
+      <input type="number" name="pagado_q1" class="mono form-control-sm"
+             value="{{ pagado_q1 if pagado_q1 is not none else '' }}"
+             placeholder="$0" step="1000" style="width:140px">
+    </div>
+    {% if dif_q1 is not none %}
+    <div class="mt-2">
+      {% if dif_q1 > 0 %}
+        <span class="badge badge-danger">Falta ${{ "{:,.0f}".format(dif_q1) }}</span>
+      {% elif dif_q1 < 0 %}
+        <span class="badge badge-success">Te pagaron ${{ "{:,.0f}".format(-dif_q1) }} de más</span>
+      {% else %}
+        <span class="badge badge-success">Pago exacto</span>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="compare-card paid">
+    <div class="compare-label">Q2 (16–{{ q2.dias_del_mes.split('–')[1] }} {{ meses_nombre.get(mes.split('-')[1]|int, '')[:3] }})</div>
+    <div class="compare-value mono">${{ "{:,.0f}".format(q2.total_neto) }}</div>
+    <div class="text-muted small">Neto calculado · {{ q2.dias_laborados }} días · {{ q2.total_horas }}h</div>
+    <div class="compare-input">
+      <label class="small text-muted">Pagado:</label>
+      <input type="number" name="pagado_q2" class="mono form-control-sm"
+             value="{{ pagado_q2 if pagado_q2 is not none else '' }}"
+             placeholder="$0" step="1000" style="width:140px">
+    </div>
+    {% if dif_q2 is not none %}
+    <div class="mt-2">
+      {% if dif_q2 > 0 %}
+        <span class="badge badge-danger">Falta ${{ "{:,.0f}".format(dif_q2) }}</span>
+      {% elif dif_q2 < 0 %}
+        <span class="badge badge-success">Te pagaron ${{ "{:,.0f}".format(-dif_q2) }} de más</span>
+      {% else %}
+        <span class="badge badge-success">Pago exacto</span>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="text-center mb-3">
+  <button type="submit" class="btn btn-primary">Comparar</button>
+</div>
+</form>
+
+{% if solo_q1 or solo_q2 %}
+<div class="compare-diff diff-partial">
+  <div class="diff-label text-muted">COMPARACIÓN PARCIAL</div>
+  <p class="small mt-2">
+    Solo ingresaste lo pagado de {{ 'Q1' if solo_q1 else 'Q2' }}.
+    Completa la otra quincena para ver el total del mes.
+  </p>
+</div>
+{% endif %}
+
+{% if diferencia is not none %}
+<div class="compare-diff {% if diferencia < 0 %}diff-negative{% else %}diff-positive{% endif %}">
+  <div class="diff-label text-muted">TOTAL MES</div>
+  <div class="diff-amount mono">
+    ${{ "{:,.0f}".format(total_calculado) }}
+  </div>
+  <div class="mt-2">
+    <span class="text-muted">Total pagado:</span>
+    <span class="mono fw-bold">${{ "{:,.0f}".format(total_pagado) }}</span>
+    <span class="mx-2">|</span>
+    <span class="text-muted">Diferencia:</span>
+    <span class="mono fw-bold {% if diferencia < 0 %}text-danger{% else %}text-success{% endif %}">
+      {% if diferencia >= 0 %}+{% endif %}${{ "{:,.0f}".format(diferencia) }}
+    </span>
+  </div>
+  <div class="diff-label mt-2">
+    {% if diferencia < 0 %}
+      <span class="badge badge-danger">Posible subpago — revisa con tu empleador</span>
+    {% else %}
+      <span class="badge badge-success">Pago correcto o superior</span>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="section">
+  <h3>Desglose por quincena</h3>
+  <div class="compare-grid">
+    <div class="compare-card">
+      <h5 class="compare-label">Q1 — {{ q1.rango }}</h5>
+      <table class="table table-sm">
+        <tr><td>Devengado</td><td class="mono">${{ "{:,.0f}".format(q1.total_devengado) }}</td></tr>
+        <tr><td>Deducciones</td><td class="mono">${{ "{:,.0f}".format(q1.total_deducciones) }}</td></tr>
+        <tr><td><strong>Neto</strong></td><td class="mono"><strong>${{ "{:,.0f}".format(q1.total_neto) }}</strong></td></tr>
+        <tr><td>Horas</td><td class="mono">{{ q1.total_horas }}h ({{ q1.horas_extra }}h extra)</td></tr>
+        <tr><td>Días</td><td>{{ q1.dias_laborados }}</td></tr>
+      </table>
+    </div>
+    <div class="compare-card">
+      <h5 class="compare-label">Q2 — {{ q2.rango }}</h5>
+      <table class="table table-sm">
+        <tr><td>Devengado</td><td class="mono">${{ "{:,.0f}".format(q2.total_devengado) }}</td></tr>
+        <tr><td>Deducciones</td><td class="mono">${{ "{:,.0f}".format(q2.total_deducciones) }}</td></tr>
+        <tr><td><strong>Neto</strong></td><td class="mono"><strong>${{ "{:,.0f}".format(q2.total_neto) }}</strong></td></tr>
+        <tr><td>Horas</td><td class="mono">{{ q2.total_horas }}h ({{ q2.horas_extra }}h extra)</td></tr>
+        <tr><td>Días</td><td>{{ q2.dias_laborados }}</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="form-actions">
+  <a href="/dashboard/{{ mes }}" class="btn"><i class="bi bi-arrow-left"></i> Volver al Dashboard</a>
+</div>
+{% endblock %}

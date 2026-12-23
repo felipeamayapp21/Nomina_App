@@ -1,0 +1,454 @@
+:root {
+  /* ===========================
+     Colores
+     =========================== */
+  --bg-primary: #0f1117;
+  --bg-secondary: #1a1d27;
+  --bg-tertiary: #242736;
+
+  --accent: #f0b429;
+  --accent-hover: #f5c842;
+  --accent-dim: rgba(240, 180, 41, 0.12);
+
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #64748b;
+
+  --border: #2e3347;
+
+  /* ===========================
+     Bordes y sombras
+     =========================== */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --shadow-sm: 0 4px 12px rgba(0,0,0,.18);
+  --shadow-md: 0 10px 28px rgba(0,0,0,.28);
+
+  --transition: .2s ease;
+}
+
+/* ===========================
+   Reset
+   =========================== */
+
+*,
+*::before,
+*::after{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg-primary);
+    color:var(--text-primary);
+    display:flex;
+    min-height:100vh;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+}
+
+/* ===========================
+   Selección
+   =========================== */
+
+::selection{
+    background:var(--bg-secondary);
+    color:var(--text-primary);
+}
+
+/* ===========================
+   Scrollbar
+   =========================== */
+
+::-webkit-scrollbar{
+    width:10px;
+    height:10px;
+}
+
+::-webkit-scrollbar-track{
+    background:var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb{
+    background:#40475d;
+    border-radius:20px;
+}
+
+::-webkit-scrollbar-thumb:hover{
+    background:#565f78;
+}
+
+/* ===========================
+   Tipografía
+   =========================== */
+
+h1,h2,h3,h4,h5,h6{
+    font-weight:700;
+    color:var(--text-primary);
+}
+
+p{
+    color:var(--text-secondary);
+}
+
+small{
+    color:var(--text-muted);
+}
+
+a{
+    color:var(--accent);
+    text-decoration:none;
+    transition:opacity var(--transition);
+}
+
+a:hover{
+    opacity:.85;
+}
+
+.mono{
+    font-family:'JetBrains Mono',monospace;
+}
+
+.text-muted{
+    color:var(--text-muted);
+    font-size:.9rem;
+}
+
+/* ===========================
+   Sidebar
+   =========================== */
+
+.sidebar{
+    width:240px;
+    background:var(--bg-secondary);
+    border-right:1px solid var(--border);
+    padding:1.25rem;
+    display:flex;
+    flex-direction:column;
+    position:fixed;
+    top:0;
+    left:0;
+    height:100vh;
+    z-index:100;
+}
+
+.sidebar-brand{
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    font-size:1.2rem;
+    font-weight:700;
+    color:var(--accent);
+    margin-bottom:2rem;
+    letter-spacing:-.02em;
+}
+
+.sidebar-brand i{
+    font-size:1.4rem;
+}
+
+.sidebar-nav{
+    display:flex;
+    flex-direction:column;
+    gap:.25rem;
+}
+
+.nav-section{
+    font-size:.7rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--text-muted);
+    padding:1rem .75rem .35rem;
+    margin-top:.5rem;
+    border-top:1px solid var(--border);
+}
+
+.nav-item{
+    display:flex;
+    align-items:center;
+    gap:.75rem;
+    padding:.65rem .8rem;
+    border-radius:8px;
+    color:var(--text-muted);
+    font-size:.9rem;
+    font-weight:500;
+    transition:all var(--transition);
+}
+
+.nav-item:hover{
+    background:var(--bg-tertiary);
+    color:var(--text-primary);
+}
+
+.nav-item.active{
+    background:var(--accent-dim);
+    color:var(--accent);
+}
+
+.nav-item i{
+    font-size:1.05rem;
+}
+
+/* ===========================
+   Usuario Sidebar
+   =========================== */
+
+.sidebar-user{
+    margin-top:auto;
+    padding-top:1rem;
+    border-top:1px solid var(--border);
+}
+
+.sidebar-user-info{
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+    padding:.6rem .75rem;
+    color:var(--text-muted);
+    font-size:.85rem;
+}
+
+.sidebar-user-info i{
+    font-size:1.2rem;
+    color:var(--accent);
+}
+
+.sidebar-logout{
+    color:var(--danger)!important;
+}
+
+.sidebar-logout:hover{
+    background:rgba(239,68,68,.08);
+}
+
+/* ===========================
+   Badge Rol
+   =========================== */
+
+.badge-role{
+    display:inline-flex;
+    align-items:center;
+    background:var(--accent-dim);
+    color:var(--accent);
+    padding:.15rem .45rem;
+    border-radius:4px;
+    font-size:.7rem;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    font-family:'JetBrains Mono',monospace;
+}
+
+/* ===========================
+   Main
+   =========================== */
+
+.main-content{
+    margin-left:240px;
+    flex:1;
+    padding:2rem;
+    max-width:1200px;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:2rem;
+}
+
+.page-title{
+    font-size:1.5rem;
+    font-weight:700;
+    letter-spacing:-.02em;
+}
+
+/* ===========================
+   Secciones
+   =========================== */
+
+.section{
+    margin-top:2rem;
+}
+
+.section h3{
+    font-size:1.05rem;
+    margin-bottom:1rem;
+    color:var(--text-muted);
+}
+
+/* ===========================
+   Cards
+   =========================== */
+
+.card{
+    background:var(--bg-secondary);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:1.5rem;
+    box-shadow:var(--shadow-sm);
+    transition:var(--transition);
+}
+
+.card:hover{
+    box-shadow:var(--shadow-md);
+}
+
+/* ===========================
+   Botón Base
+   =========================== */
+
+.btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.5rem;
+    cursor:pointer;
+    border:none;
+    border-radius:8px;
+    transition:var(--transition);
+    font-family:inherit;
+}
+
+.btn:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+/* ===========================
+   Estado vacío
+   =========================== */
+
+.empty-state{
+    text-align:center;
+    padding:3rem 1rem;
+    color:var(--text-muted);
+}
+
+.empty-state i{
+    display:block;
+    font-size:3rem;
+    margin-bottom:1rem;
+}
+
+.empty-state p{
+    margin-bottom:1rem;
+}
+
+/* ===========================
+   Utilidades
+   =========================== */
+
+.hidden{
+    display:none!important;
+}
+
+.flex{
+    display:flex;
+}
+
+.flex-center{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.grid{
+    display:grid;
+}
+
+.text-center{
+    text-align:center;
+}
+
+.text-right{
+    text-align:right;
+}
+
+.w-100{
+    width:100%;
+}
+
+.mt-1{margin-top:.25rem;}
+.mt-2{margin-top:.5rem;}
+.mt-3{margin-top:1rem;}
+.mt-4{margin-top:1.5rem;}
+
+.mb-1{margin-bottom:.25rem;}
+.mb-2{margin-bottom:.5rem;}
+.mb-3{margin-bottom:1rem;}
+.mb-4{margin-bottom:1.5rem;}
+
+/* ===========================
+   Animaciones
+   =========================== */
+
+.fade-in{
+    animation:fadeIn .35s ease;
+}
+
+@keyframes fadeIn{
+
+from{
+opacity:0;
+}
+
+to{
+opacity:1;
+}
+
+}
+
+.slide-up{
+    animation:slideUp .4s cubic-bezier(.16,1,.3,1);
+}
+
+@keyframes slideUp{
+
+from{
+transform:translateY(16px);
+opacity:0;
+}
+
+to{
+transform:translateY(0);
+opacity:1;
+}
+
+}
+
+/* ===========================
+   Responsive
+   =========================== */
+
+@media (max-width:768px){
+
+.sidebar{
+    width:72px;
+}
+
+.sidebar-brand span,
+.nav-item span,
+.sidebar-user-info div{
+    display:none;
+}
+
+.main-content{
+    margin-left:72px;
+    padding:1rem;
+}
+
+}

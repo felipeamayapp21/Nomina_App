@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block page_title %}{% if item is defined %}{{ item.nombre }}{% elif tipo_contenido == 'calendario' %}Calendario de Prestaciones{% elif tipo_contenido == 'derechos' %}Tus Derechos Laborales{% elif tipo_contenido == 'entes' %}¿A quién acudir?{% endif %}{% endblock %}
+{% block content %}
+
+{% if tipo_contenido == 'documento' %}
+<div class="welcome">
+  <h2>{{ item.nombre }}</h2>
+  <p>{{ item.descripcion }}</p>
+</div>
+
+<div class="card" style="max-width: 800px;">
+  <h3 style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.75rem;">
+    <i class="bi bi-calendar3"></i> ¿Cuándo debe entregarse?
+  </h3>
+  <p style="margin-bottom: 1.25rem;">{{ item.cuando }}</p>
+
+  {% if item.plazo_respuesta is defined %}
+  <h3 style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.75rem;">
+    <i class="bi bi-clock"></i> Plazo de respuesta
+  </h3>
+  <p style="margin-bottom: 1.25rem;">{{ item.plazo_respuesta }}</p>
+  {% endif %}
+
+  <h3 style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.75rem;">
+    <i class="bi bi-lightbulb"></i> ¿Por qué es importante?
+  </h3>
+  <p style="margin-bottom: 1.25rem;">{{ item.explicacion_sencilla }}</p>
+
+  <details class="legal-details" style="margin-bottom: 1.25rem;">
+    <summary style="cursor: pointer; color: var(--accent); font-weight: 600; font-size: 0.9rem; padding: 0.5rem 0;">
+      <i class="bi bi-balance"></i> Fundamento Legal
+    </summary>
+    <div style="padding: 0.75rem 1rem; background: var(--bg-tertiary); border-radius: 8px; margin-top: 0.5rem; border-left: 3px solid var(--accent);">
+      <p style="font-size: 0.9rem;">{{ item.fundamento_legal }}</p>
+    </div>
+  </details>
+
+  {% if item.tiene_plantilla is defined and item.tiene_plantilla %}
+  <div class="actions">
+    <a href="/documentos/plantilla/{{ item.slug_plantilla }}" class="btn btn-primary">
+      <i class="bi bi-download"></i> Descargar plantilla
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="actions">
+  <a href="/documentos/categoria/{{ categoria.slug }}" class="btn"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+
+
+{% elif tipo_contenido == 'calendario' %}
+<div class="welcome">
+  <h2><i class="bi bi-calendar-event" style="color: var(--accent);"></i> Calendario de Prestaciones</h2>
+  <p>Fechas clave que tu empleador debe cumplir durante el año</p>
+</div>
+
+<div style="max-width: 800px;">
+  {% for evento in categoria.elementos %}
+  <div class="card" style="margin-bottom: 1rem; border-left: 3px solid var(--accent);">
+    <div style="display: flex; align-items: flex-start; gap: 1rem;">
+      <div style="flex-shrink: 0; min-width: 120px;">
+        <span class="badge" style="background: var(--accent-dim); color: var(--accent); font-size: 0.85rem; padding: 0.35rem 0.75rem;">
+          <i class="bi bi-calendar3"></i> {{ evento.fecha }}
+        </span>
+      </div>
+      <div>
+        <h3 style="font-size: 1rem; margin-bottom: 0.4rem;">{{ evento.titulo }}</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.5rem;">{{ evento.descripcion }}</p>
+        {% if evento.advertencia %}
+        <div style="padding: 0.5rem 0.75rem; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 6px; font-size: 0.85rem; color: var(--danger);">
+          <i class="bi bi-exclamation-triangle"></i> {{ evento.advertencia }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="actions">
+  <a href="/documentos/" class="btn"><i class="bi bi-arrow-left"></i> Volver al Centro</a>
+</div>
+
+
+{% elif tipo_contenido == 'derechos' %}
+<div class="welcome">
+  <h2><i class="bi bi-balance" style="color: var(--success);"></i> Tus Derechos Laborales</h2>
+  <p>Explicados en lenguaje sencillo para que sepas qué puedes exigir</p>
+</div>
+
+<div style="max-width: 800px;">
+  {% for derecho in categoria.elementos %}
+  <div class="card" style="margin-bottom: 1rem;">
+    <h3 style="font-size: 1.05rem; margin-bottom: 0.5rem;">{{ derecho.titulo }}</h3>
+    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.75rem;">{{ derecho.descripcion }}</p>
+    <ul style="list-style: none; padding: 0;">
+      {% for punto in derecho.puntos %}
+      <li style="padding: 0.35rem 0; padding-left: 1.25rem; position: relative; font-size: 0.9rem; border-bottom: 1px solid var(--border);">
+        <i class="bi bi-check-circle" style="position: absolute; left: 0; color: var(--success);"></i>
+        {{ punto }}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="actions">
+  <a href="/documentos/" class="btn"><i class="bi bi-arrow-left"></i> Volver al Centro</a>
+</div>
+
+
+{% elif tipo_contenido == 'entes' %}
+<div class="welcome">
+  <h2><i class="bi bi-building" style="color: var(--success);"></i> ¿A quién acudir?</h2>
+  <p>Entidades que protegen tus derechos laborales</p>
+</div>
+
+<div class="table-wrapper" style="max-width: 900px;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Entidad</th>
+        <th>Función</th>
+        <th>Contacto</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ente in categoria.elementos %}
+      <tr>
+        <td style="font-weight: 600;">{{ ente.nombre }}</td>
+        <td>{{ ente.funcion }}</td>
+        <td style="font-size: 0.85rem; color: var(--text-muted);">{{ ente.contacto }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card" style="max-width: 900px; margin-top: 1.5rem; border-left: 3px solid var(--success);">
+  <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">
+    <i class="bi bi-info-circle" style="color: var(--success);"></i> Consultorios Jurídicos Gratuitos
+  </h3>
+  <p style="font-size: 0.9rem; color: var(--text-muted);">
+    Además de las entidades anteriores, existen <strong>consultorios jurídicos gratuitos</strong> en universidades,
+    el SENA y la Defensoría del Pueblo. Pueden orientarte sin costo en asuntos laborales.
+  </p>
+</div>
+
+<div class="actions">
+  <a href="/documentos/" class="btn"><i class="bi bi-arrow-left"></i> Volver al Centro</a>
+</div>
+
+{% endif %}
+
+{% endblock %}

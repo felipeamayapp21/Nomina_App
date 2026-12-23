@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block page_title %}WhatsApp Turnos{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+{% endblock %}
+{% block content %}
+<div class="section">
+  <h2><i class="bi bi-whatsapp"></i> Extraer turnos desde WhatsApp</h2>
+  <p class="text-muted">Pegá el mensaje de WhatsApp con los horarios, extraé los turnos y registralos en un empleado existente.</p>
+</div>
+
+<div class="simulador-grid">
+  <div class="simulador-card">
+    <h3>Mensaje de WhatsApp</h3>
+    <form method="POST">
+      <div class="field">
+        <label>Nombre del empleado</label>
+        <input type="text" name="nombre_empleado" class="form-input" value="{{ nombre }}" placeholder="Ej: Juan Pérez" required>
+      </div>
+      <div class="field">
+        <label>Texto del mensaje</label>
+        <textarea name="texto_whatsapp" class="form-input" rows="10" placeholder="Pegá acá el mensaje de WhatsApp con los horarios...">{{ texto }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-gear"></i> Extraer turnos</button>
+    </form>
+  </div>
+
+  {% if turnos %}
+  <div class="simulador-card">
+    <h3>Turnos extraídos ({{ turnos|length }})</h3>
+    <form method="POST" action="{{ url_for('whatsapp.registrar') }}" id="form-registrar">
+      <input type="hidden" name="turnos" value="{{ turnos|tojson|forceescape }}">
+      <input type="hidden" name="nombre_empleado" value="{{ nombre }}">
+      <input type="hidden" name="texto_whatsapp" value="{{ texto }}">
+
+      <div class="table-wrapper" style="max-height:400px;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Incluir</th>
+              <th>Fecha</th>
+              <th>Bloques</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in turnos %}
+            <tr>
+              <td>
+                <input type="checkbox" name="fecha_sel" value="{{ t.fecha }}"
+                       {{ 'checked' if t.fecha in seleccionadas else '' }}>
+              </td>
+              <td>{{ t.fecha }}</td>
+              <td>
+                {% for b in t.bloques %}
+                <span class="badge badge-info">{{ b.inicio }}–{{ b.fin }}</span>
+                {% endfor %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if empleados %}
+      <div class="field">
+        <label>Empleado destino</label>
+        <select name="employee_id" id="employee_id" required>
+          <option value="">Seleccionar...</option>
+          {% for id, nom in empleados.items() %}
+          <option value="{{ id }}" {{ 'selected' if employee_id==id else '' }}>{{ nom }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Observaciones (opcional)</label>
+        <textarea name="observaciones" rows="2" class="form-input"></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-save"></i> Registrar turnos seleccionados
+      </button>
+      {% else %}
+      <div class="empty-state">
+        <i class="bi bi-person-x"></i>
+        <p>No hay empleados registrados. Creá uno primero en Configuración &gt; Empleados.</p>
+      </div>
+      {% endif %}
+    </form>
+    <script>
+    (function () {
+      var form = document.getElementById("form-registrar");
+      if (!form) return;
+      form.addEventListener("submit", function (e) {
+        var seleccionados = form.querySelectorAll('input[name="fecha_sel"]:checked');
+        if (!seleccionados.length) {
+          e.preventDefault();
+          alert("Marcá al menos un día para registrarlo.");
+        }
+      });
+    })();
+    </script>
+  </div>
+  {% elif request.method == "POST" %}
+  <div class="simulador-card">
+    <div class="empty-state">
+      <i class="bi bi-search"></i>
+      <p>No se encontraron turnos. Verificá que el formato incluya fechas (ej: *lun 01-01-26*) y horarios (ej: 8-12/13-17).</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

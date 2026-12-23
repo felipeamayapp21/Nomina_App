@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block page_title %}{{ plantilla.nombre }}{% endblock %}
+{% block content %}
+<div class="welcome">
+  <h2>{{ plantilla.nombre }}</h2>
+  <p>{{ plantilla.descripcion }}</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start;">
+  <form method="POST" action="/documentos/plantilla/{{ plantilla.slug }}/generar" class="form" id="form-plantilla">
+    <div class="form-grid">
+      {% for campo in plantilla.campos %}
+      <div class="field">
+        <label>{{ campo.label }}</label>
+        {% if campo.tipo == 'text' %}
+        <input type="text" name="{{ campo.nombre }}" id="campo-{{ campo.nombre }}"
+               {{ 'required' if campo.requerido }} data-campo="{{ campo.nombre }}"
+               oninput="actualizarVistaPrevia()">
+        {% elif campo.tipo == 'date' %}
+        <input type="date" name="{{ campo.nombre }}" id="campo-{{ campo.nombre }}"
+               {{ 'required' if campo.requerido }} data-campo="{{ campo.nombre }}"
+               oninput="actualizarVistaPrevia()">
+        {% elif campo.tipo == 'textarea' %}
+        <textarea name="{{ campo.nombre }}" id="campo-{{ campo.nombre }}"
+                  {{ 'required' if campo.requerido }} data-campo="{{ campo.nombre }}"
+                  oninput="actualizarVistaPrevia()"></textarea>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-filetype-pdf"></i> Generar PDF
+      </button>
+    </div>
+  </form>
+
+  <div>
+    <h3 style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.75rem;">
+      <i class="bi bi-eye"></i> Vista previa
+    </h3>
+    <div class="carta-preview" id="vista-previa">
+      <pre id="vista-previa-texto">{{ plantilla.cuerpo }}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="actions">
+  <a href="/documentos/plantillas" class="btn"><i class="bi bi-arrow-left"></i> Volver a plantillas</a>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function actualizarVistaPrevia() {
+  var texto = {{ plantilla.cuerpo | tojson }};
+  var campos = document.querySelectorAll('#form-plantilla [data-campo]');
+  campos.forEach(function(campo) {
+    var valor = campo.value || campo.getAttribute('placeholder') || '[' + campo.dataset.campo + ']';
+    texto = texto.split('{' + campo.dataset.campo + '}').join(valor);
+  });
+  document.getElementById('vista-previa-texto').textContent = texto;
+}
+document.addEventListener('DOMContentLoaded', function() {
+  var campos = document.querySelectorAll('#form-plantilla [data-campo]');
+  campos.forEach(function(campo) {
+    campo.addEventListener('input', actualizarVistaPrevia);
+  });
+});
+</script>
+{% endblock %}

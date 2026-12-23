@@ -1,0 +1,53 @@
+{
+  "codigo": "CO",
+  "nombre": "Colombia",
+  "moneda": "COP",
+  "simbolo": "$",
+  "divisor_horas_antes": 220,
+  "divisor_horas_desde": 210,
+  "fecha_cambio_jornada": "2026-07-15",
+  "hora_inicio_nocturno": 19,
+  "recargo_nocturno": 0.35,
+  "recargo_dominical_transitorio": 0.90,
+  "recargo_dominical_final": 1.00,
+  "fecha_transicion_dominical_90": "2026-07-01",
+  "fecha_transicion_dominical_100": "2027-07-01",
+  "hora_extra_diurna": 0.25,
+  "hora_extra_nocturna": 0.75,
+  "deduccion_salud": 0.04,
+  "deduccion_pension": 0.04,
+  "smlmv": 1750905,
+  "auxilio_transporte": 249095,
+  "umbral_horas_extra_dia": 8,
+  "dia_descanso_default": 6,
+  "ley_laboral": "CST - Ley 2466 de 2025",
+  "festivos": {
+    "tipo": "ley_emiliani",
+    "descripcion": "Ley 51/1983 — festivos trasladados al lunes",
+    "fijos": [
+      {"mes": 1, "dia": 1},
+      {"mes": 5, "dia": 1},
+      {"mes": 7, "dia": 20},
+      {"mes": 8, "dia": 7},
+      {"mes": 12, "dia": 8},
+      {"mes": 12, "dia": 25}
+    ],
+    "trasladables": [
+      {"mes": 1, "dia": 6},
+      {"mes": 3, "dia": 19},
+      {"mes": 6, "dia": 29},
+      {"mes": 7, "dia": 9, "desde_anio": 2026},
+      {"mes": 8, "dia": 15},
+      {"mes": 10, "dia": 12},
+      {"mes": 11, "dia": 1},
+      {"mes": 11, "dia": 11}
+    ],
+    "pascuables": [
+      {"offset": -3, "nombre": "Jueves Santo"},
+      {"offset": -2, "nombre": "Viernes Santo"},
+      {"offset": 40, "nombre": "Ascension", "trasladar_lunes": true},
+      {"offset": 60, "nombre": "Corpus Christi", "trasladar_lunes": true},
+      {"offset": 68, "nombre": "Sagrado Corazon", "trasladar_lunes": true}
+    ]
+  }
+}

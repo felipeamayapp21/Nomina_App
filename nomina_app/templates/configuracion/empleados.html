@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block page_title %}{{ "Editar" if employee else "Nuevo" }} Empleado{% endblock %}
+{% block content %}
+<form method="POST" action="{{ url_for('config.editar_empleado', employee_id=employee.id) if employee else url_for('config.empleados') }}" class="form">
+  <div class="form-grid">
+    <div class="field">
+      <label>ID (sin espacios)</label>
+      {% if employee %}
+      <input type="text" value="{{ employee.id }}" readonly>
+      {% else %}
+      <input type="text" name="id" required placeholder="ej: felipe_amaya" value="{{ form.id if form else '' }}">
+      {% endif %}
+    </div>
+    <div class="field">
+      <label>Nombre completo</label>
+      <input type="text" name="nombre" required value="{{ employee.nombre if employee else (form.nombre if form else '') }}">
+    </div>
+    <div class="field">
+      <label>Cédula</label>
+      <div class="input-icon-wrap">
+        <input type="password" name="cedula" id="campo-cedula" required value="{{ employee.cedula if employee else (form.cedula if form else '') }}" autocomplete="off">
+        <button type="button" class="btn-icon" onclick="toggleCedula()" tabindex="-1" title="Mostrar/ocultar cédula">
+          <i class="bi bi-eye" id="ico-cedula"></i>
+        </button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Correo electrónico</label>
+      <input type="email" name="correo" value="{{ employee.correo if employee else (form.correo if form else '') }}" placeholder="empleado@ejemplo.com">
+    </div>
+    <div class="field">
+      <label>Cargo</label>
+      <input type="text" name="cargo" required value="{{ employee.cargo if employee else (form.cargo if form else '') }}">
+    </div>
+    <div class="field">
+      <label>Fecha de ingreso</label>
+      <input type="date" name="fecha_ingreso" required value="{{ employee.fecha_ingreso if employee else (form.fecha_ingreso if form else '') }}">
+    </div>
+    <div class="field">
+      <label>Tipo de contrato</label>
+      <select name="tipo_contrato">
+        <option value="indefinido" {{ 'selected' if employee and employee.tipo_contrato == 'indefinido' else '' }}>Indefinido</option>
+        <option value="fijo" {{ 'selected' if employee and employee.tipo_contrato == 'fijo' else '' }}>Fijo</option>
+        <option value="obra_labor" {{ 'selected' if employee and employee.tipo_contrato == 'obra_labor' else '' }}>Obra o labor</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Salario base</label>
+      <input type="number" name="salario_base" required value="{{ employee.salario_base if employee else (form.salario_base if form else '') }}">
+    </div>
+    <div class="field">
+      <label>Horas ordinarias por día</label>
+      <input type="number" step="0.5" name="horas_ordinarias_dia" value="{{ employee.get('horas_ordinarias_dia', 8) if employee else (form.horas_ordinarias_dia if form else 8) }}">
+    </div>
+    <div class="field">
+      <label>Días laborales por semana</label>
+      <select name="dias_semana">
+        <option value="5" {{ 'selected' if (employee and employee.get('dias_semana') == 5) else '' }}>5 días</option>
+        <option value="6" {{ 'selected' if (not employee) or (employee and employee.get('dias_semana', 6) == 6) else '' }}>6 días</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Día de descanso</label>
+      <select name="dia_descanso">
+        <option value="0" {{ 'selected' if (employee and employee.get('dia_descanso') == 0) else '' }}>Lunes</option>
+        <option value="1" {{ 'selected' if (employee and employee.get('dia_descanso') == 1) else '' }}>Martes</option>
+        <option value="2" {{ 'selected' if (employee and employee.get('dia_descanso') == 2) else '' }}>Miércoles</option>
+        <option value="3" {{ 'selected' if (employee and employee.get('dia_descanso') == 3) else '' }}>Jueves</option>
+        <option value="4" {{ 'selected' if (employee and employee.get('dia_descanso') == 4) else '' }}>Viernes</option>
+        <option value="5" {{ 'selected' if (employee and employee.get('dia_descanso') == 5) else '' }}>Sábado</option>
+        <option value="6" {{ 'selected' if (not employee) or employee.get('dia_descanso', 6) == 6 else '' }}>Domingo</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Auxilio de transporte ($)</label>
+      <input type="number" name="auxilio_transporte" value="{{ employee.get('auxilio_transporte', defaults.auxilio_transporte) if employee else (form.auxilio_transporte if form else defaults.auxilio_transporte) }}">
+    </div>
+    <div class="field">
+      <label>Deducción salud (%)</label>
+      <input type="number" step="0.01" name="deduccion_salud" value="{{ (employee.deduccion_salud * 100) if employee and employee.get('deduccion_salud') else (form.deduccion_salud if form else (defaults.deduccion_salud * 100)) }}">
+    </div>
+    <div class="field">
+      <label>Deducción pensión (%)</label>
+      <input type="number" step="0.01" name="deduccion_pension" value="{{ (employee.deduccion_pension * 100) if employee and employee.get('deduccion_pension') else (form.deduccion_pension if form else (defaults.deduccion_pension * 100)) }}">
+    </div>
+    <div class="field field-check">
+      <label>
+        <input type="checkbox" name="tiene_auxilio_transporte" {{ 'checked' if (employee and employee.tiene_auxilio_transporte) or (not employee) else '' }}>
+        Tiene auxilio de transporte
+      </label>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">
+      <i class="bi {{ 'bi-pencil' if employee else 'bi-plus' }}"></i>
+      {{ 'Actualizar empleado' if employee else 'Crear empleado' }}
+    </button>
+    {% if employee %}
+    <a href="{{ url_for('config.empleados') }}" class="btn btn-secondary">Cancelar</a>
+    {% endif %}
+  </div>
+</form>
+
+{% if employees %}
+<section class="section">
+  <h3>Empleados registrados</h3>
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr><th>ID</th><th>Nombre</th><th>Cargo</th><th>Salario</th><th>Correo</th><th>Acción</th></tr>
+      </thead>
+      <tbody>
+        {% for emp in employees %}
+        <tr>
+          <td>{{ emp.id }}</td>
+          <td>{{ emp.nombre }}</td>
+          <td>{{ emp.cargo }}</td>
+          <td class="mono">${{ "{:,.0f}".format(emp.salario_base) }}</td>
+          <td>{{ emp.correo or '' }}</td>
+          <td>
+            <a href="{{ url_for('config.editar_empleado', employee_id=emp.id) }}" class="btn btn-sm"><i class="bi bi-pencil"></i> Editar</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+<script>
+function toggleCedula() {
+  var input = document.getElementById('campo-cedula');
+  var icon = document.getElementById('ico-cedula');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.className = 'bi bi-eye-slash';
+  } else {
+    input.type = 'password';
+    icon.className = 'bi bi-eye';
+  }
+}
+</script>
+{% endblock %}

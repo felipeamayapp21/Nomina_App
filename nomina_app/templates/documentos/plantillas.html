@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block page_title %}Plantillas Descargables{% endblock %}
+{% block content %}
+<div class="welcome">
+  <h2><i class="bi bi-download" style="color: var(--accent);"></i> Plantillas Descargables</h2>
+  <p>Modelos listos para llenar y presentar ante tu empleador</p>
+</div>
+
+<div class="card-grid">
+  {% for p in plantillas %}
+  <a href="/documentos/plantilla/{{ p.slug }}" class="card card-action">
+    <i class="bi bi-filetype-pdf"></i>
+    <h3>{{ p.nombre }}</h3>
+    <p>{{ p.descripcion }}</p>
+    <span class="badge" style="background: var(--accent-dim); color: var(--accent); width: fit-content;">
+      {{ p.campos | length }} campos
+    </span>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="actions">
+  <a href="/documentos/" class="btn"><i class="bi bi-arrow-left"></i> Volver al Centro</a>
+</div>
+{% endblock %}

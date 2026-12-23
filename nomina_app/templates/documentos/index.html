@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block page_title %}Centro de Documentos y Derechos{% endblock %}
+{% block content %}
+<div class="welcome">
+  <h2><i class="bi bi-book" style="color: var(--accent);"></i> Centro de Documentos y Derechos</h2>
+  <p>Conoce tus derechos laborales y descarga plantillas listas para usar</p>
+</div>
+
+<div class="card-grid">
+  {% for cat in categorias %}
+  <a href="{% if cat.slug == 'documentos-que-deben-entregarte' %}/documentos/categoria/{{ cat.slug }}{% elif cat.slug == 'documentos-que-puedes-solicitar' %}/documentos/categoria/{{ cat.slug }}{% elif cat.slug == 'calendario-de-prestaciones' %}/documentos/calendario{% elif cat.slug == 'tus-derechos' %}/documentos/derechos{% elif cat.slug == 'a-quien-acudir' %}/documentos/entes{% elif cat.slug == 'plantillas-descargables' %}/documentos/plantillas{% endif %}" class="card card-action">
+    <i class="bi {{ cat.icono }}"></i>
+    <h3>{{ cat.nombre }}</h3>
+    <p>{{ cat.descripcion }}</p>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

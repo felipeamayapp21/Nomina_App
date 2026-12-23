@@ -1,0 +1,42 @@
+{
+  "codigo": "MX",
+  "nombre": "Mexico",
+  "moneda": "MXN",
+  "simbolo": "$",
+  "divisor_horas_antes": 240,
+  "divisor_horas_desde": 240,
+  "fecha_cambio_jornada": "2026-01-01",
+  "hora_inicio_nocturno": 20,
+  "recargo_nocturno": 0.25,
+  "recargo_dominical_transitorio": 0.25,
+  "recargo_dominical_final": 0.25,
+  "fecha_transicion_dominical_90": "2026-01-01",
+  "fecha_transicion_dominical_100": "2027-01-01",
+  "hora_extra_diurna": 0.25,
+  "hora_extra_nocturna": 0.50,
+  "deduccion_salud": 0.0,
+  "deduccion_pension": 0.0,
+  "smlmv": 278.80,
+  "auxilio_transporte": 0,
+  "umbral_horas_extra_dia": 8,
+  "dia_descanso_default": 6,
+  "ley_laboral": "Ley Federal del Trabajo (LFT)",
+  "festivos": {
+    "tipo": "estatutario",
+    "descripcion": "Art. 74 LFT — dias de descanso obligatorio",
+    "fijos": [
+      {"mes": 1, "dia": 1},
+      {"mes": 2, "dia": 5},
+      {"mes": 3, "dia": 18},
+      {"mes": 5, "dia": 1},
+      {"mes": 9, "dia": 16},
+      {"mes": 11, "dia": 2},
+      {"mes": 11, "dia": 20},
+      {"mes": 12, "dia": 25}
+    ],
+    "trasladables": [],
+    "pascuables": [
+      {"offset": -2, "nombre": "Viernes Santo"}
+    ]
+  }
+}

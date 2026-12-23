@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block page_title %}Liquidación{% endblock %}
+{% block content %}
+<form method="POST" action="/liquidacion/calcular" class="form">
+  <div class="form-grid">
+    <div class="field">
+      <label>Empleado</label>
+      <select name="employee_id" id="liq-empleado" onchange="cargarDatosEmpleado()">
+        <option value="">Seleccionar...</option>
+        {% for id, emp in empleados.items() %}
+        <option value="{{ id }}" data-nombre="{{ emp.nombre }}" data-cargo="{{ emp.cargo }}" data-cedula="{{ emp.cedula }}" data-salario="{{ emp.salario_base }}" data-ingreso="{{ emp.fecha_ingreso }}">{{ emp.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label>Nombre</label>
+      <input type="text" name="nombre" id="liq-nombre" readonly>
+    </div>
+    <div class="field">
+      <label>Cargo</label>
+      <input type="text" name="cargo" id="liq-cargo" readonly>
+    </div>
+    <div class="field">
+      <label>Cédula</label>
+      <input type="text" name="cedula" id="liq-cedula" readonly>
+    </div>
+    <div class="field">
+      <label>Salario base</label>
+      <input type="number" name="salario_base" id="liq-salario" required>
+    </div>
+    <div class="field">
+      <label>Fecha de ingreso</label>
+      <input type="date" name="fecha_ingreso" id="liq-ingreso" required>
+    </div>
+    <div class="field">
+      <label>Fecha de retiro</label>
+      <input type="date" name="fecha_retiro" required>
+    </div>
+    <div class="field">
+      <label>Tipo de retiro</label>
+      <select name="tipo_retiro">
+        <option value="renuncia">Renuncia voluntaria</option>
+        <option value="despido_sin_justa_causa">Despido sin justa causa</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Empresa</label>
+      <input type="text" name="empresa" placeholder="Razón social">
+    </div>
+    <div class="field">
+      <label>Ciudad</label>
+      <input type="text" name="ciudad" placeholder="Bogotá D.C.">
+    </div>
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-calculator"></i> Calcular liquidación</button>
+  </div>
+</form>
+{% endblock %}
+{% block extra_js %}
+<script>
+function cargarDatosEmpleado() {
+  const sel = document.getElementById('liq-empleado');
+  const opt = sel.options[sel.selectedIndex];
+  if (opt.value) {
+    document.getElementById('liq-nombre').value = opt.dataset.nombre;
+    document.getElementById('liq-cargo').value = opt.dataset.cargo;
+    document.getElementById('liq-cedula').value = opt.dataset.cedula;
+    document.getElementById('liq-salario').value = opt.dataset.salario;
+    document.getElementById('liq-ingreso').value = opt.dataset.ingreso;
+  }
+}
+</script>
+{% endblock %}

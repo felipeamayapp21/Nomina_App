@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block page_title %}{{ categoria.nombre }}{% endblock %}
+{% block content %}
+<div class="welcome">
+  <h2>{{ categoria.nombre }}</h2>
+  <p>{{ categoria.descripcion }}</p>
+</div>
+
+<div class="card-grid">
+  {% for item in categoria.elementos %}
+  <a href="/documentos/{{ categoria.slug }}/{{ item.slug }}" class="card card-action">
+    {% if categoria.tipo_contenido == 'documento' %}
+    <i class="bi bi-file-earmark-text"></i>
+    {% elif categoria.tipo_contenido == 'plantilla' %}
+    <i class="bi bi-filetype-pdf"></i>
+    {% else %}
+    <i class="bi bi-info-circle"></i>
+    {% endif %}
+    <h3>{{ item.nombre }}</h3>
+    <p>{{ item.descripcion }}</p>
+    {% if item.tiene_plantilla is defined and item.tiene_plantilla %}
+    <span class="badge" style="background: var(--accent-dim); color: var(--accent); width: fit-content;">
+      <i class="bi bi-download"></i> Plantilla disponible
+    </span>
+    {% endif %}
+  </a>
+  {% endfor %}
+</div>
+
+<div class="actions">
+  <a href="/documentos/" class="btn"><i class="bi bi-arrow-left"></i> Volver al Centro</a>
+</div>
+{% endblock %}

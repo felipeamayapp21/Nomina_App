@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block page_title %}Dashboard Mensual{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+{% block content %}
+<form method="GET" class="form-inline">
+  <select name="employee_id" id="emp-select">
+    <option value="">Seleccionar empleado...</option>
+    {% for id, nombre in empleados.items() %}
+    <option value="{{ id }}" {{ 'selected' if employee_id==id else '' }}>{{ nombre }}</option>
+    {% endfor %}
+  </select>
+  <input type="month" name="mes" value="{{ mes }}" id="mes-input">
+  <button type="button" class="btn" onclick="cargarDashboard()">Actualizar</button>
+</form>
+
+<script type="application/json" id="meses-data">{{ meses_con_datos|tojson }}</script>
+
+<div id="sin-datos" class="empty-state" style="display:none;">
+  <i class="bi bi-calendar-x"></i>
+  <p id="sin-datos-msg">No hay jornadas registradas para este período.</p>
+  <div id="meses-lista"></div>
+</div>
+
+<div class="view-toggle">
+  <button class="toggle-btn active" id="btn-vista-mensual" onclick="cambiarVista('mensual')">Mensual</button>
+  <button class="toggle-btn" id="btn-vista-quincenal" onclick="cambiarVista('quincenal')">Quincenal</button>
+</div>
+
+<div class="kpi-grid" id="kpi-container">
+  <div class="kpi-card kpi-highlight"><span class="kpi-label">Neto a pagar</span><span class="kpi-value mono" id="kpi-neto">--</span></div>
+  <div class="kpi-card"><span class="kpi-label">Devengado</span><span class="kpi-value mono" id="kpi-bruto">--</span></div>
+  <div class="kpi-card"><span class="kpi-label">Deducciones</span><span class="kpi-value mono" id="kpi-deducciones">--</span></div>
+
+  <div class="kpi-card"><span class="kpi-label">Salario base</span><span class="kpi-value mono" id="kpi-salario-base">--</span></div>
+  <div class="kpi-card"><span class="kpi-label">Salario pagado</span><span class="kpi-value mono" id="kpi-salario-pagado">--</span></div>
+  <div class="kpi-card"><span class="kpi-label">Recargos nocturnos</span><span class="kpi-value mono" id="kpi-recargos-noct">--</span></div>
+  <div class="kpi-card"><span class="kpi-label">Recargos dom/fest</span><span class="kpi-value mono" id="kpi-recargos-dom">--</span></div>
+  <div class="kpi-card"><span class="kpi-label">Pago horas extras</span><span class="kpi-value mono" id="kpi-pago-extras">--</span></div>
+  <div class="kpi-card"><span class="kpi-label">Auxilio transporte</span><span class="kpi-value mono" id="kpi-auxilio">--</span></div>
+
+  <div class="kpi-card"><span class="kpi-label">Horas totales</span><span class="kpi-value" id="kpi-horas">--</span></div>
+  <div class="kpi-card"><span class="kpi-label">Horas ordinarias</span><span class="kpi-value" id="kpi-ordinarias">--</span></div>
+  <div class="kpi-card"><span class="kpi-label">Horas extra</span><span class="kpi-value" id="kpi-extra">--</span></div>
+
+  <div class="kpi-card"><span class="kpi-label">Horas extra diurnas</span><span class="kpi-value" id="kpi-extra-d">--</span></div>
+
+  <div class="kpi-card"><span class="kpi-label">Horas extra nocturnas</span><span class="kpi-value" id="kpi-extra-n">--</span></div>
+  <div class="kpi-card"><span class="kpi-label">Horas dominicales</span><span class="kpi-value" id="kpi-horas-dom">--</span></div>
+  <div class="kpi-card"><span class="kpi-label">Horas nocturnas</span><span class="kpi-value" id="kpi-nocturnas">--</span></div>
+
+  <div class="kpi-card"><span class="kpi-label">Días laborados</span><span class="kpi-value" id="kpi-dias">--</span></div>
+  <div class="kpi-card"><span class="kpi-label">Días dominicales</span><span class="kpi-value" id="kpi-dominicales">--</span></div>
+  <div class="kpi-card"><span class="kpi-label">Días festivos</span><span class="kpi-value" id="kpi-festivos">--</span></div>
+</div>
+
+<div class="charts-grid">
+  <div class="chart-card">
+    <h4>Distribución de horas</h4>
+    <canvas id="chart-donut"></canvas>
+  </div>
+  <div class="chart-card">
+    <h4>Ingreso diario</h4>
+    <canvas id="chart-barras"></canvas>
+  </div>
+  <div class="chart-card">
+    <h4>Acumulado mensual</h4>
+    <canvas id="chart-linea"></canvas>
+  </div>
+</div>
+
+<div class="quincenas-section" id="quincenas-container" style="display:none;">
+  <h3 class="quincenas-title">Detalle por Quincenas</h3>
+  <div class="quincenas-grid">
+    <div class="quincena-card" id="quincena-1">
+      <div class="quincena-header">
+        <h4>Quincena 1</h4>
+        <span class="quincena-range" id="q1-rango">1–15</span>
+      </div>
+      <div class="quincena-kpis">
+        <div class="qkpi"><span class="qkpi-label">Neto</span><span class="qkpi-value mono" id="q1-neto">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Devengado</span><span class="qkpi-value mono" id="q1-devengado">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Deducciones</span><span class="qkpi-value mono" id="q1-deducciones">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Horas totales</span><span class="qkpi-value" id="q1-horas">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Horas extra</span><span class="qkpi-value" id="q1-extra">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Días laborados</span><span class="qkpi-value" id="q1-dias">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Salario pagado</span><span class="qkpi-value mono" id="q1-salario">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Recargos nocturnos</span><span class="qkpi-value mono" id="q1-recnoct">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Pago horas extras</span><span class="qkpi-value mono" id="q1-extras">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Auxilio transporte</span><span class="qkpi-value mono" id="q1-auxilio">--</span></div>
+      </div>
+    </div>
+    <div class="quincena-card" id="quincena-2">
+      <div class="quincena-header">
+        <h4>Quincena 2</h4>
+        <span class="quincena-range" id="q2-rango">16–31</span>
+      </div>
+      <div class="quincena-kpis">
+        <div class="qkpi"><span class="qkpi-label">Neto</span><span class="qkpi-value mono" id="q2-neto">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Devengado</span><span class="qkpi-value mono" id="q2-devengado">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Deducciones</span><span class="qkpi-value mono" id="q2-deducciones">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Horas totales</span><span class="qkpi-value" id="q2-horas">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Horas extra</span><span class="qkpi-value" id="q2-extra">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Días laborados</span><span class="qkpi-value" id="q2-dias">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Salario pagado</span><span class="qkpi-value mono" id="q2-salario">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Recargos nocturnos</span><span class="qkpi-value mono" id="q2-recnoct">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Pago horas extras</span><span class="qkpi-value mono" id="q2-extras">--</span></div>
+        <div class="qkpi"><span class="qkpi-label">Auxilio transporte</span><span class="qkpi-value mono" id="q2-auxilio">--</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn" onclick="descargarPDF()"><i class="bi bi-filetype-pdf"></i> Descargar PDF</button>
+  <button class="btn" onclick="enviarCorreo()" id="btn-enviar"><i class="bi bi-envelope-at"></i> Enviar por correo</button>
+  <button class="btn" onclick="descargarCSV()"><i class="bi bi-filetype-csv"></i> Descargar CSV</button>
+  <a href="#" class="btn" id="btn-comparar" onclick="abrirComparador()"><i class="bi bi-arrow-left-right"></i> Comparar pago</a>
+</div>
+
+<div class="section" id="alertas-section">
+  <h3><i class="bi bi-bell"></i> Alertas de fechas clave</h3>
+  <div class="alertas-grid">
+    {% for alerta in alertas %}
+    <div class="alerta-card alerta-{{ alerta.urgencia }}">
+      <div class="alerta-icono"><i class="bi {{ alerta.icono }}"></i></div>
+      <div class="alerta-body">
+        <div class="alerta-titulo">{{ alerta.titulo }}</div>
+        <div class="alerta-fecha">{{ alerta.fecha.strftime('%d/%m/%Y') }}</div>
+        <div class="alerta-desc">{{ alerta.descripcion }}</div>
+      </div>
+      <div class="alerta-dias">
+        {% if alerta.dias_restantes < 0 %}
+          <span class="badge badge-danger">Vencida</span>
+        {% elif alerta.dias_restantes == 0 %}
+          <span class="badge badge-warning">Hoy</span>
+        {% else %}
+          <span class="badge badge-info">{{ alerta.dias_restantes }} dias</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

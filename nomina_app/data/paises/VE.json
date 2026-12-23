@@ -1,0 +1,45 @@
+{
+  "codigo": "VE",
+  "nombre": "Venezuela",
+  "moneda": "VES",
+  "simbolo": "Bs",
+  "divisor_horas_antes": 240,
+  "divisor_horas_desde": 240,
+  "fecha_cambio_jornada": "2026-01-01",
+  "hora_inicio_nocturno": 19,
+  "recargo_nocturno": 0.30,
+  "recargo_dominical_transitorio": 0.30,
+  "recargo_dominical_final": 0.30,
+  "fecha_transicion_dominical_90": "2026-01-01",
+  "fecha_transicion_dominical_100": "2027-01-01",
+  "hora_extra_diurna": 0.50,
+  "hora_extra_nocturna": 1.00,
+  "deduccion_salud": 0.0,
+  "deduccion_pension": 0.04,
+  "smlmv": 130,
+  "auxilio_transporte": 0,
+  "umbral_horas_extra_dia": 8,
+  "dia_descanso_default": 6,
+  "ley_laboral": "Ley Orgánica del Trabajo, los Trabajadores y las Trabajadoras (LOTTT)",
+  "festivos": {
+    "tipo": "constitucional",
+    "descripcion": "Art. 191 LOTTT — feriados nacionales",
+    "fijos": [
+      {"mes": 1, "dia": 1},
+      {"mes": 4, "dia": 19},
+      {"mes": 5, "dia": 1},
+      {"mes": 6, "dia": 24},
+      {"mes": 7, "dia": 5},
+      {"mes": 7, "dia": 24},
+      {"mes": 10, "dia": 12},
+      {"mes": 12, "dia": 24},
+      {"mes": 12, "dia": 25},
+      {"mes": 12, "dia": 31}
+    ],
+    "trasladables": [],
+    "pascuables": [
+      {"offset": -3, "nombre": "Jueves Santo"},
+      {"offset": -2, "nombre": "Viernes Santo"}
+    ]
+  }
+}

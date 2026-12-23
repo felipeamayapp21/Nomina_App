@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block page_title %}Inicio{% endblock %}
+{% block content %}
+<div class="welcome">
+  <h2>Bienvenido a NóminaApp</h2>
+  <p>Calculadora laboral colombiana — Ley 2466 de 2025, CST</p>
+</div>
+
+<div class="card-grid">
+  <a href="/jornada/nueva" class="card card-action">
+    <i class="bi bi-plus-circle"></i>
+    <h3>Registrar Jornada</h3>
+    <p>Ingresa bloques de trabajo con detección automática de recargos</p>
+  </a>
+  <a href="/dashboard" class="card card-action">
+    <i class="bi bi-bar-chart"></i>
+    <h3>Dashboard Mensual</h3>
+    <p>Gráficos de distribución de horas, ingreso diario y acumulado</p>
+  </a>
+  <a href="/liquidacion" class="card card-action">
+    <i class="bi bi-file-earmark-text"></i>
+    <h3>Liquidación</h3>
+    <p>Calcula prima, cesantías, vacaciones e indemnización</p>
+  </a>
+</div>
+
+{% if employees %}
+<section class="section">
+  <h3>Empleados</h3>
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Cargo</th>
+          <th>Salario</th>
+          <th>Correo</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in employees %}
+        <tr>
+          <td>{{ emp.nombre }}</td>
+          <td>{{ emp.cargo }}</td>
+          <td class="mono">${{ "{:,.0f}".format(emp.salario_base) }}</td>
+          <td>{{ emp.correo or '' }}</td>
+          <td>
+            <a href="/jornada/historial?employee_id={{ emp.id }}&mes={{ now_ym }}" class="btn btn-sm">Ver jornadas</a>
+            <a href="/config/empleados/{{ emp.id }}/editar" class="btn btn-sm"><i class="bi bi-pencil"></i> Editar</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<div class="empty-state">
+  <i class="bi bi-people"></i>
+  <p>No hay empleados registrados</p>
+  <a href="/config/empleados" class="btn">Crear empleado</a>
+</div>
+{% endif %}
+{% endblock %}
